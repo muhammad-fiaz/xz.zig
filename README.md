@@ -12,9 +12,8 @@
 <a href="https://github.com/muhammad-fiaz/xz.zig/actions/workflows/ci.yml"><img src="https://github.com/muhammad-fiaz/xz.zig/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 <img src="https://img.shields.io/badge/platforms-linux%20%7C%20windows%20%7C%20macos-blue" alt="Supported Platforms">
 <a href="https://github.com/muhammad-fiaz/xz.zig/releases/latest"><img src="https://img.shields.io/github/v/release/muhammad-fiaz/xz.zig?label=Latest%20Release&style=flat-square" alt="Latest Release"></a>
-<a href="https://pay.muhammadfiaz.com"><img src="https://img.shields.io/badge/Sponsor-pay.muhammadfiaz.com-ff69b4?style=flat&logo=heart" alt="Sponsor"></a>
-<a href="https://github.com/sponsors/muhammad-fiaz"><img src="https://img.shields.io/badge/Sponsor-GitHub-pink?style=social&logo=github" alt="GitHub Sponsors"></a>
 <a href="https://hits.sh/muhammad-fiaz/xz.zig/"><img src="https://hits.sh/muhammad-fiaz/xz.zig.svg?label=Visitors&extraCount=0&color=green" alt="Repo Visitors"></a>
+<a href="https://github.com/sponsors/muhammad-fiaz"><img src="https://img.shields.io/badge/GitHub%20Sponsors-Sponsor-181717?logo=github" alt="GitHub Sponsors"></a>
 
 <p><em>Native Zig XZ container compression library.</em></p>
 
@@ -115,10 +114,10 @@
 
 | Platform | x86_64 (64-bit) | aarch64 (ARM64) | x86 (32-bit) | arm / thumb | riscv32 | freestanding |
 |----------|:---------------:|:---------------:|:------------:|:-----------:|:-------:|:------------:|
-| **Linux** | Yes | Yes | Yes | Yes | Yes | — |
-| **Windows** | Yes | Yes | Yes | — | — | — |
-| **macOS** | Yes | Yes (Apple Silicon) | — | — | — | — |
-| **Freestanding** | — | — | Yes | — | — | Yes |
+| **Linux** | Yes | Yes | Yes | Yes | Yes | - |
+| **Windows** | Yes | Yes | Yes | - | - | - |
+| **macOS** | Yes | Yes (Apple Silicon) | - | - | - | - |
+| **Freestanding** | - | - | Yes | - | - | Yes |
 
 ### Cross-Compilation
 
@@ -168,10 +167,10 @@ zig fetch --save git+https://github.com/muhammad-fiaz/xz.zig.git
 
 ```zig
 .dependencies = .{
-    .xz = .{
-        .url = "https://github.com/muhammad-fiaz/xz.zig/archive/refs/tags/0.0.1.tar.gz",
-        .hash = "...", // Run `zig fetch --save <url>` to generate the hash.
-    },
+ .xz = .{
+ .url = "https://github.com/muhammad-fiaz/xz.zig/archive/refs/tags/0.0.1.tar.gz",
+ .hash = "...", // Run `zig fetch --save <url>` to generate the hash.
+ },
 },
 ```
 
@@ -187,9 +186,9 @@ To use a local checkout from another project:
 
 ```zig
 .dependencies = .{
-    .xz = .{
-        .path = "../xz.zig",
-    },
+ .xz = .{
+ .path = "../xz.zig",
+ },
 },
 ```
 
@@ -197,8 +196,8 @@ To use a local checkout from another project:
 
 ```zig
 const xz_dep = b.dependency("xz", .{
-    .target = target,
-    .optimize = optimize,
+ .target = target,
+ .optimize = optimize,
 });
 exe.root_module.addImport("xz", xz_dep.module("xz"));
 ```
@@ -224,18 +223,18 @@ const std = @import("std");
 const xz = @import("xz");
 
 pub fn main() !void {
-    const allocator = std.heap.page_allocator;
-    const text = "Native XZ container compression in pure Zig! High ratio and reliable checksums.";
+ const allocator = std.heap.page_allocator;
+ const text = "Native XZ container compression in pure Zig! High ratio and reliable checksums.";
 
-    // Compress with default options (CRC64 integrity check)
-    const compressed = try xz.compress(allocator, text, .{ .check = .crc64 });
-    defer allocator.free(compressed);
+ // Compress with default options (CRC64 integrity check)
+ const compressed = try xz.compress(allocator, text, .{ .check = .crc64 });
+ defer allocator.free(compressed);
 
-    // Decompress
-    const decompressed = try xz.decompress(allocator, compressed, .{});
-    defer allocator.free(decompressed);
+ // Decompress
+ const decompressed = try xz.decompress(allocator, compressed, .{});
+ defer allocator.free(decompressed);
 
-    std.debug.print("Restored: {s}\n", .{decompressed});
+ std.debug.print("Restored: {s}\n", .{decompressed});
 }
 ```
 
@@ -270,14 +269,14 @@ const c_none = try xz.compress(allocator, text, .{ .check = .none });
 ```zig
 // Pre-process x86 executable code before LZMA2 compression:
 const filtered = try xz.compress(allocator, machine_code, .{
-    .bcj_x86 = true,
-    .check = .crc64,
+ .bcj_x86 = true,
+ .check = .crc64,
 });
 
 // Pre-process byte-distance structured data:
 const delta_comp = try xz.compress(allocator, sensor_samples, .{
-    .delta_distance = 4, // 4-byte floating point or stereo channel stride
-    .check = .crc64,
+ .delta_distance = 4, // 4-byte floating point or stereo channel stride
+ .check = .crc64,
 });
 ```
 
@@ -295,24 +294,23 @@ Handle corrupted containers, checksum mismatches, and defend against decompressi
 
 ```zig
 const result = xz.decompress(allocator, hostile_stream, .{
-    .max_output_size = 16 * 1024 * 1024, // 16 MiB size cap
-    .dict_size_limit = 32 * 1024 * 1024, // 32 MiB dictionary cap
+ .max_output_size = 16 * 1024 * 1024, // 16 MiB size cap
+ .dict_size_limit = 32 * 1024 * 1024, // 32 MiB dictionary cap
 });
 
 if (result) |decompressed| {
-    defer allocator.free(decompressed);
+ defer allocator.free(decompressed);
 } else |err| switch (err) {
-    error.ExceededOutputLimit => std.debug.print("Payload exceeded 16 MiB limit\n", .{}),
-    error.ExceededMemoryLimit => std.debug.print("Payload exceeded dictionary memory limit\n", .{}),
-    error.ChecksumMismatch => std.debug.print("Integrity check failed (CRC32/CRC64/SHA-256)\n", .{}),
-    error.InvalidMagic => std.debug.print("Not a valid XZ container file\n", .{}),
-    error.CorruptData => std.debug.print("Corrupted block or index records\n", .{}),
-    else => std.debug.print("Decompression error: {}\n", .{err}),
+ error.ExceededOutputLimit => std.debug.print("Payload exceeded 16 MiB limit\n", .{}),
+ error.ExceededMemoryLimit => std.debug.print("Payload exceeded dictionary memory limit\n", .{}),
+ error.ChecksumMismatch => std.debug.print("Integrity check failed (CRC32/CRC64/SHA-256)\n", .{}),
+ error.InvalidMagic => std.debug.print("Not a valid XZ container file\n", .{}),
+ error.CorruptData => std.debug.print("Corrupted block or index records\n", .{}),
+ else => std.debug.print("Decompression error: {}\n", .{err}),
 }
 ```
 
 ---
-
 
 ## Runnable Examples
 
@@ -367,7 +365,6 @@ zig fmt --check src/ examples/ build.zig build.zig.zon
 See [SECURITY.md](SECURITY.md) for vulnerability reporting guidelines and full resource-exhaustion guidance.
 
 ---
-
 
 ## Format Distinctions
 
@@ -439,9 +436,9 @@ Comprehensive documentation and guides are provided in `docs/`:
 
 - [Documentation Portal](https://muhammad-fiaz.github.io/xz.zig/)
 - Local documentation build:
-  ```bash
-  cd docs && bun install && bun run build
-  ```
+ ```bash
+ cd docs && bun install && bun run build
+ ```
 
 ---
 
@@ -460,3 +457,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for code style guidelines and testing req
 ## License
 
 MIT License - see [LICENSE](LICENSE) for details.
+
+## Support
+
+If this project helps you, support its development through [GitHub Sponsors](https://github.com/sponsors/muhammad-fiaz).
